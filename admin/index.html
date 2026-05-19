@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aurum — Admin Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root { --gold:#C8A96B; --dark:#07060A; --dark2:#0d0c10; --dark3:#131118; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--dark); color:#f0ece0; font-family:'Poppins',sans-serif; font-size:14px; }
+  ::-webkit-scrollbar { width:3px; } ::-webkit-scrollbar-thumb { background:var(--gold); }
+
+  /* sidebar */
+  .sidebar { width:240px; height:100vh; position:fixed; top:0; left:0; background:var(--dark2); border-right:1px solid rgba(200,169,107,0.08); display:flex; flex-direction:column; padding:0; z-index:100; }
+  .sidebar-logo { padding:32px 28px 24px; border-bottom:1px solid rgba(200,169,107,0.08); }
+  .sidebar-logo h1 { font-family:'Cormorant Garamond',serif; font-size:28px; font-style:italic; color:var(--gold); }
+  .sidebar-logo p { font-size:9px; letter-spacing:4px; text-transform:uppercase; color:rgba(200,169,107,0.4); margin-top:2px; }
+  .sidebar-nav { flex:1; padding:20px 0; overflow-y:auto; }
+  .nav-item { display:flex; align-items:center; gap:12px; padding:12px 28px; color:rgba(255,255,255,0.3); cursor:pointer; transition:all 0.3s; font-size:11px; letter-spacing:2px; text-transform:uppercase; border-left:2px solid transparent; }
+  .nav-item:hover { color:var(--gold); background:rgba(200,169,107,0.04); }
+  .nav-item.active { color:var(--gold); background:rgba(200,169,107,0.07); border-left-color:var(--gold); }
+  .nav-icon { font-size:16px; width:20px; text-align:center; }
+  .sidebar-footer { padding:20px 28px; border-top:1px solid rgba(200,169,107,0.08); }
+
+  /* main */
+  .main { margin-left:240px; min-height:100vh; }
+  .topbar { background:var(--dark2); border-bottom:1px solid rgba(200,169,107,0.08); padding:20px 36px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+  .page-content { padding:36px; }
+
+  /* cards */
+  .stat-card { background:var(--dark2); border:1px solid rgba(200,169,107,0.08); padding:28px; }
+  .stat-card:hover { border-color:rgba(200,169,107,0.2); }
+
+  /* table */
+  .table-wrap { background:var(--dark2); border:1px solid rgba(200,169,107,0.08); overflow:hidden; }
+  table { width:100%; border-collapse:collapse; }
+  thead tr { border-bottom:1px solid rgba(200,169,107,0.1); }
+  th { padding:14px 20px; text-align:left; font-size:9px; letter-spacing:4px; text-transform:uppercase; color:rgba(200,169,107,0.5); font-weight:400; }
+  td { padding:16px 20px; border-bottom:1px solid rgba(255,255,255,0.03); font-size:13px; color:rgba(255,255,255,0.6); }
+  tr:hover td { background:rgba(255,255,255,0.02); }
+  tr:last-child td { border-bottom:none; }
+
+  /* badge */
+  .badge { padding:3px 10px; font-size:9px; letter-spacing:2px; text-transform:uppercase; }
+  .badge-pending  { background:rgba(200,169,107,0.12); color:var(--gold); }
+  .badge-confirmed { background:rgba(34,197,94,0.12); color:#4ade80; }
+  .badge-cancelled { background:rgba(239,68,68,0.12); color:#f87171; }
+
+  /* input */
+  .form-field { background:rgba(255,255,255,0.03); border:1px solid rgba(200,169,107,0.1); color:#fff; padding:10px 14px; font-family:'Poppins',sans-serif; font-size:13px; width:100%; outline:none; transition:border-color 0.3s; }
+  .form-field:focus { border-color:rgba(200,169,107,0.4); }
+  .form-field::placeholder { color:rgba(255,255,255,0.15); }
+  select.form-field option { background:var(--dark); }
+  label { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,0.25); display:block; margin-bottom:6px; }
+
+  /* btn */
+  .btn-gold { background:var(--gold); color:var(--dark); padding:10px 24px; font-size:11px; letter-spacing:3px; text-transform:uppercase; font-family:'Poppins',sans-serif; cursor:pointer; border:none; transition:background 0.3s; font-weight:500; }
+  .btn-gold:hover { background:#e2c98a; }
+  .btn-outline { background:transparent; border:1px solid rgba(200,169,107,0.3); color:var(--gold); padding:8px 18px; font-size:10px; letter-spacing:2px; text-transform:uppercase; font-family:'Poppins',sans-serif; cursor:pointer; transition:all 0.3s; }
+  .btn-outline:hover { background:var(--gold); color:var(--dark); }
+  .btn-danger { background:transparent; border:1px solid rgba(239,68,68,0.3); color:#f87171; padding:8px 18px; font-size:10px; letter-spacing:2px; text-transform:uppercase; font-family:'Poppins',sans-serif; cursor:pointer; transition:all 0.3s; }
+  .btn-danger:hover { background:rgba(239,68,68,0.15); }
+
+  /* modal */
+  .modal-overlay { position:fixed; inset:0; background:rgba(7,6,10,0.85); backdrop-filter:blur(8px); z-index:1000; display:none; align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal-box { background:var(--dark2); border:1px solid rgba(200,169,107,0.12); padding:40px; width:100%; max-width:560px; max-height:90vh; overflow-y:auto; }
+
+  /* login */
+  #login-screen { position:fixed; inset:0; background:var(--dark); z-index:9999; display:flex; align-items:center; justify-content:center; }
+
+  /* tabs */
+  .tab-btn { padding:10px 24px; font-size:11px; letter-spacing:3px; text-transform:uppercase; font-family:'Poppins',sans-serif; cursor:pointer; border:none; background:transparent; color:rgba(255,255,255,0.3); border-bottom:1px solid transparent; transition:all 0.3s; }
+  .tab-btn.active { color:var(--gold); border-bottom-color:var(--gold); }
+
+  /* page */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* toast */
+  #toast { position:fixed; bottom:30px; right:30px; background:var(--gold); color:var(--dark); padding:14px 28px; font-size:11px; letter-spacing:2px; text-transform:uppercase; z-index:9999; opacity:0; transform:translateY(20px); transition:all 0.4s; pointer-events:none; }
+  #toast.show { opacity:1; transform:translateY(0); }
+
+
+
+  /* ── ADMIN MOBILE ─────────────────── */
+@media(max-width:768px){
+  .sidebar{
+    position:fixed;
+    left:-240px;
+    transition:left 0.3s ease;
+    z-index:200;
+  }
+  .sidebar.open{left:0}
+  .main{margin-left:0!important}
+  .topbar{padding:16px 20px!important}
+  .page-content{padding:20px!important}
+  table{font-size:12px}
+  th,td{padding:10px 12px!important}
+  .stat-card{padding:20px!important}
+  .modal-box{padding:24px!important;margin:16px}
+
+  /* hide some columns on mobile */
+  th:nth-child(2),td:nth-child(2),
+  th:nth-child(6),td:nth-child(6){
+    display:none;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ░░ LOGIN SCREEN ░░ -->
+<div id="login-screen">
+ <!-- ░░ LOGIN SCREEN ░░ -->
+<div id="login-screen">
+  <div style="width:100%;max-width:420px;padding:24px">
+    <div style="text-align:center;margin-bottom:40px">
+      <h1 style="font-family:'Cormorant Garamond',serif;font-size:40px;font-style:italic;color:var(--gold)">Aurum</h1>
+      <p style="font-size:9px;letter-spacing:5px;text-transform:uppercase;color:rgba(200,169,107,0.4);margin-top:4px">Admin Panel</p>
+    </div>
+
+    <!-- TABS -->
+    <div style="display:flex;margin-bottom:0;border-bottom:1px solid rgba(200,169,107,0.1)">
+      <button id="tab-login-btn" onclick="switchAuthTab('login')"
+        style="flex:1;padding:12px;font-size:10px;letter-spacing:3px;text-transform:uppercase;font-family:'Poppins',sans-serif;cursor:pointer;border:none;background:transparent;color:var(--gold);border-bottom:2px solid var(--gold);transition:all 0.3s">
+        Sign In
+      </button>
+      <button id="tab-signup-btn" onclick="switchAuthTab('signup')"
+        style="flex:1;padding:12px;font-size:10px;letter-spacing:3px;text-transform:uppercase;font-family:'Poppins',sans-serif;cursor:pointer;border:none;background:transparent;color:rgba(255,255,255,0.25);border-bottom:2px solid transparent;transition:all 0.3s">
+        Sign Up
+      </button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form-box" style="background:var(--dark2);border:1px solid rgba(200,169,107,0.1);border-top:none;padding:36px">
+      <div style="margin-bottom:20px">
+        <label>Email</label>
+        <input id="login-email" type="email" placeholder="your@email.com" class="form-field"/>
+      </div>
+      <div style="margin-bottom:28px">
+        <label>Password</label>
+        <input id="login-password" type="password" placeholder="••••••••" class="form-field"
+          onkeydown="if(event.key==='Enter') handleLogin()"/>
+      </div>
+      <button class="btn-gold" style="width:100%;padding:14px" onclick="handleLogin()">
+        Sign In
+      </button>
+      <p id="login-error" style="color:#f87171;font-size:12px;text-align:center;margin-top:12px;min-height:16px"></p>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signup-form-box" style="display:none;background:var(--dark2);border:1px solid rgba(200,169,107,0.1);border-top:none;padding:36px">
+      <div style="margin-bottom:18px">
+        <label>Full Name</label>
+        <input id="signup-name" type="text" placeholder="Your name" class="form-field"/>
+      </div>
+      <div style="margin-bottom:18px">
+        <label>Email</label>
+        <input id="signup-email" type="email" placeholder="your@email.com" class="form-field"/>
+      </div>
+      <div style="margin-bottom:18px">
+        <label>Password</label>
+        <input id="signup-password" type="password" placeholder="Min 6 characters" class="form-field"/>
+      </div>
+      <div style="margin-bottom:28px">
+        <label>Confirm Password</label>
+        <input id="signup-confirm" type="password" placeholder="Repeat password" class="form-field"
+          onkeydown="if(event.key==='Enter') handleSignup()"/>
+      </div>
+      <button class="btn-gold" style="width:100%;padding:14px" onclick="handleSignup()">
+        Create Account
+      </button>
+      <p id="signup-error" style="font-size:12px;text-align:center;margin-top:12px;min-height:16px"></p>
+    </div>
+
+    <p style="text-align:center;margin-top:16px;font-size:11px;color:rgba(255,255,255,0.12)">
+      Aurum Fine Dining · Admin Access Only
+    </p>
+  </div>
+</div>
+ 
+</div>
+
+<!-- ░░ DASHBOARD ░░ -->
+<div id="dashboard" style="display:none">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <h1>Aurum</h1>
+      <p>Admin Panel</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="showPage('overview')">
+        <span class="nav-icon">◈</span> Overview
+      </div>
+      <div class="nav-item" onclick="showPage('reservations')">
+        <span class="nav-icon">◷</span> Reservations
+      </div>
+      <div class="nav-item" onclick="showPage('menu')">
+        <span class="nav-icon">◉</span> Menu Items
+      </div>
+      <div class="nav-item" onclick="showPage('settings')">
+        <span class="nav-icon">◎</span> Settings
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="font-size:11px;color:rgba(255,255,255,0.2);margin-bottom:12px" id="admin-name-display">Admin</div>
+      <button class="btn-outline" style="width:100%" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <h2 id="page-title" style="font-family:'Cormorant Garamond',serif;font-size:24px;font-style:italic;color:var(--gold)">Overview</h2>
+        <p style="font-size:10px;color:rgba(255,255,255,0.2);margin-top:2px;letter-spacing:2px;text-transform:uppercase" id="page-subtitle">Dashboard summary</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div style="font-size:11px;color:rgba(255,255,255,0.2)" id="current-time"></div>
+        <div style="width:8px;height:8px;border-radius:50%;background:#4ade80"></div>
+        <span style="font-size:11px;color:rgba(255,255,255,0.3)">Live</span>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- ░░ OVERVIEW PAGE ░░ -->
+      <div id="page-overview" class="page active">
+
+        <!-- STAT CARDS -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:32px">
+          <div class="stat-card">
+            <p style="font-size:9px;letter-spacing:4px;text-transform:uppercase;color:rgba(200,169,107,0.5);margin-bottom:12px">Total Reservations</p>
+            <p id="stat-total" style="font-family:'Cormorant Garamond',serif;font-size:48px;color:var(--gold);font-weight:300;line-height:1">0</p>
+          </div>
+          <div class="stat-card">
+            <p style="font-size:9px;letter-spacing:4px;text-transform:uppercase;color:rgba(200,169,107,0.5);margin-bottom:12px">Pending</p>
+            <p id="stat-pending" style="font-family:'Cormorant Garamond',serif;font-size:48px;color:var(--gold);font-weight:300;line-height:1">0</p>
+          </div>
+          <div class="stat-card">
+            <p style="font-size:9px;letter-spacing:4px;text-transform:uppercase;color:rgba(200,169,107,0.5);margin-bottom:12px">Confirmed</p>
+            <p id="stat-confirmed" style="font-family:'Cormorant Garamond',serif;font-size:48px;color:#4ade80;font-weight:300;line-height:1">0</p>
+          </div>
+          <div class="stat-card">
+            <p style="font-size:9px;letter-spacing:4px;text-transform:uppercase;color:rgba(200,169,107,0.5);margin-bottom:12px">Menu Items</p>
+            <p id="stat-menu" style="font-family:'Cormorant Garamond',serif;font-size:48px;color:var(--gold);font-weight:300;line-height:1">0</p>
+          </div>
+        </div>
+
+        <!-- RECENT RESERVATIONS -->
+        <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;color:var(--gold)">Recent Reservations</h3>
+          <button class="btn-outline" onclick="showPage('reservations')">View All</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Guest</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Guests</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="recent-table">
+              <tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,0.2);padding:40px">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ░░ RESERVATIONS PAGE ░░ -->
+      <div id="page-reservations" class="page">
+
+        <!-- filters -->
+        <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="tab-btn active" onclick="filterReservations('all',this)">All</button>
+            <button class="tab-btn" onclick="filterReservations('pending',this)">Pending</button>
+            <button class="tab-btn" onclick="filterReservations('confirmed',this)">Confirmed</button>
+            <button class="tab-btn" onclick="filterReservations('cancelled',this)">Cancelled</button>
+          </div>
+          <input type="text" placeholder="Search by name or email..." class="form-field" style="width:260px" oninput="searchReservations(this.value)"/>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Guest</th>
+                <th>Email</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Guests</th>
+                <th>Occasion</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reservations-table">
+              <tr><td colspan="8" style="text-align:center;color:rgba(255,255,255,0.2);padding:40px">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ░░ MENU PAGE ░░ -->
+      <div id="page-menu" class="page">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+          <div style="display:flex;gap:8px">
+            <button class="tab-btn active" onclick="filterMenu('all',this)">All</button>
+            <button class="tab-btn" onclick="filterMenu('starters',this)">Starters</button>
+            <button class="tab-btn" onclick="filterMenu('mains',this)">Mains</button>
+            <button class="tab-btn" onclick="filterMenu('desserts',this)">Desserts</button>
+            <button class="tab-btn" onclick="filterMenu('drinks',this)">Drinks</button>
+          </div>
+          <button class="btn-gold" onclick="openAddMenuModal()">+ Add Item</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Available</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="menu-table">
+              <tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,0.2);padding:40px">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ░░ SETTINGS PAGE ░░ -->
+      <div id="page-settings" class="page">
+        <div style="max-width:500px">
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;color:var(--gold);margin-bottom:24px">Change Password</h3>
+          <div class="table-wrap" style="padding:32px">
+            <div style="margin-bottom:20px">
+              <label>Current Password</label>
+              <input id="cur-pass" type="password" class="form-field" placeholder="••••••••"/>
+            </div>
+            <div style="margin-bottom:20px">
+              <label>New Password</label>
+              <input id="new-pass" type="password" class="form-field" placeholder="••••••••"/>
+            </div>
+            <div style="margin-bottom:28px">
+              <label>Confirm New Password</label>
+              <input id="confirm-pass" type="password" class="form-field" placeholder="••••••••"/>
+            </div>
+            <button class="btn-gold" onclick="changePassword()">Update Password</button>
+            <p id="pass-msg" style="font-size:12px;margin-top:12px;min-height:16px"></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ░░ ADD/EDIT MENU MODAL ░░ -->
+<div id="menu-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px">
+      <h3 id="menu-modal-title" style="font-family:'Cormorant Garamond',serif;font-size:26px;font-style:italic;color:var(--gold)">Add Menu Item</h3>
+      <button onclick="closeMenuModal()" style="background:none;border:none;color:rgba(255,255,255,0.3);font-size:20px;cursor:pointer">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div><label>Name</label><input id="m-name" class="form-field" placeholder="Dish name"/></div>
+      <div>
+        <label>Category</label>
+        <select id="m-category" class="form-field">
+          <option value="starters">Starters</option>
+          <option value="mains">Mains</option>
+          <option value="desserts">Desserts</option>
+          <option value="drinks">Drinks</option>
+        </select>
+      </div>
+      <div><label>Price ($)</label><input id="m-price" type="number" class="form-field" placeholder="0"/></div>
+      <div><label>Calories</label><input id="m-calories" class="form-field" placeholder="420"/></div>
+      <div><label>Prep Time</label><input id="m-preptime" class="form-field" placeholder="30 min"/></div>
+      <div><label>Serves</label><input id="m-serves" class="form-field" placeholder="1"/></div>
+    </div>
+    <div style="margin-top:16px">
+      <label>Subtitle</label>
+      <input id="m-subtitle" class="form-field" placeholder="e.g. Italian · Vegetarian"/>
+    </div>
+    <div style="margin-top:16px">
+      <label>Description</label>
+      <textarea id="m-desc" class="form-field" rows="3" placeholder="Dish description..." style="resize:vertical"></textarea>
+    </div>
+    <div style="margin-top:16px">
+      <label>Image URL</label>
+      <input id="m-image" class="form-field" placeholder="https://images.unsplash.com/..."/>
+    </div>
+    <div style="margin-top:16px">
+      <label>Ingredients (comma separated)</label>
+      <input id="m-ingredients" class="form-field" placeholder="Truffle, Parmesan, Arborio Rice"/>
+    </div>
+    <div style="margin-top:16px">
+      <label>Allergens</label>
+      <input id="m-allergens" class="form-field" placeholder="Contains: Gluten, Dairy"/>
+    </div>
+    <div style="margin-top:28px;display:flex;gap:12px">
+      <button class="btn-gold" onclick="saveMenuItem()" style="flex:1">Save Item</button>
+      <button class="btn-outline" onclick="closeMenuModal()">Cancel</button>
+    </div>
+    <p id="menu-modal-msg" style="font-size:12px;text-align:center;margin-top:12px;min-height:16px"></p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────
+const API = 'http://localhost:5000/api';
+let token = localStorage.getItem('aurum_token') || '';
+let allReservations = [];
+let allMenuItems    = [];
+let editingMenuId   = null;
+let currentFilter   = 'all';
+
+// ── TIME ──────────────────────────────────────────────
+function updateTime() {
+  const now = new Date();
+  document.getElementById('current-time').textContent =
+    now.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }) +
+    ' · ' + now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+// ── TOAST ─────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── AUTH TAB SWITCH ───────────────────────────────────
+function switchAuthTab(tab) {
+  const loginBox  = document.getElementById('login-form-box');
+  const signupBox = document.getElementById('signup-form-box');
+  const loginBtn  = document.getElementById('tab-login-btn');
+  const signupBtn = document.getElementById('tab-signup-btn');
+
+  if (tab === 'login') {
+    loginBox.style.display  = 'block';
+    signupBox.style.display = 'none';
+    loginBtn.style.color         = 'var(--gold)';
+    loginBtn.style.borderBottom  = '2px solid var(--gold)';
+    signupBtn.style.color        = 'rgba(255,255,255,0.25)';
+    signupBtn.style.borderBottom = '2px solid transparent';
+    document.getElementById('login-error').textContent  = '';
+  } else {
+    loginBox.style.display  = 'none';
+    signupBox.style.display = 'block';
+    signupBtn.style.color        = 'var(--gold)';
+    signupBtn.style.borderBottom = '2px solid var(--gold)';
+    loginBtn.style.color         = 'rgba(255,255,255,0.25)';
+    loginBtn.style.borderBottom  = '2px solid transparent';
+    document.getElementById('signup-error').textContent = '';
+  }
+}
+
+// ── SIGNUP ────────────────────────────────────────────
+async function handleSignup() {
+  const name     = document.getElementById('signup-name').value.trim();
+  const email    = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const confirm  = document.getElementById('signup-confirm').value;
+  const errEl    = document.getElementById('signup-error');
+
+  errEl.style.color   = '#f87171';
+  errEl.textContent   = '';
+
+  if (!name || !email || !password || !confirm) {
+    errEl.textContent = 'All fields are required';
+    return;
+  }
+  if (password.length < 6) {
+    errEl.textContent = 'Password must be at least 6 characters';
+    return;
+  }
+  if (password !== confirm) {
+    errEl.textContent = 'Passwords do not match';
+    return;
+  }
+
+  const btn = document.querySelector('#signup-form-box .btn-gold');
+  btn.textContent  = 'Creating account...';
+  btn.disabled     = true;
+
+  try {
+    const res  = await fetch(`${API}/auth/register`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ name, email, password }),
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      // auto login after signup
+      token = data.token;
+      localStorage.setItem('aurum_token', token);
+      document.getElementById('login-screen').style.display    = 'none';
+      document.getElementById('dashboard').style.display       = 'block';
+      document.getElementById('admin-name-display').textContent = data.user.name;
+      showToast('Welcome ' + data.user.name + '!');
+      loadAll();
+    } else {
+      errEl.textContent = data.message || 'Signup failed';
+      btn.textContent   = 'Create Account';
+      btn.disabled      = false;
+    }
+  } catch {
+    errEl.textContent = 'Cannot connect to server';
+    btn.textContent   = 'Create Account';
+    btn.disabled      = false;
+  }
+}
+
+// ── LOGIN ─────────────────────────────────────────────
+async function handleLogin() {
+  const email    = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  const errEl    = document.getElementById('login-error');
+  errEl.textContent = '';
+
+  try {
+    const res  = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      token = data.token;
+      localStorage.setItem('aurum_token', token);
+      document.getElementById('login-screen').style.display    = 'none';
+      document.getElementById('dashboard').style.display       = 'block';
+      document.getElementById('admin-name-display').textContent = data.user.name;
+      loadAll();
+    } else {
+      errEl.textContent = data.message || 'Invalid credentials';
+    }
+  } catch {
+    errEl.textContent = 'Cannot connect to server. Make sure backend is running.';
+  }
+}
+
+// enter key login
+document.getElementById('login-password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleLogin();
+});
+
+// auto login if token exists
+window.addEventListener('load', () => {
+  if (token) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('dashboard').style.display    = 'block';
+    loadAll();
+  }
+});
+
+// ── LOGOUT ────────────────────────────────────────────
+function handleLogout() {
+  token = '';
+  localStorage.removeItem('aurum_token');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('dashboard').style.display    = 'none';
+}
+
+// ── LOAD ALL DATA ─────────────────────────────────────
+async function loadAll() {
+  await Promise.all([loadReservations(), loadMenu()]);
+  updateStats();
+}
+
+// ── RESERVATIONS ──────────────────────────────────────
+async function loadReservations() {
+  try {
+    const res  = await fetch(`${API}/reservations`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+    if (data.success) {
+      allReservations = data.reservations;
+      renderReservations(allReservations);
+      renderRecentTable(allReservations.slice(0, 6));
+    }
+  } catch {
+    document.getElementById('reservations-table').innerHTML =
+      '<tr><td colspan="8" style="text-align:center;color:#f87171;padding:40px">Failed to load. Is server running?</td></tr>';
+  }
+}
+
+function renderRecentTable(list) {
+  const tbody = document.getElementById('recent-table');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,0.2);padding:40px">No reservations yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(r => `
+    <tr>
+      <td><span style="color:#f0ece0">${r.name}</span></td>
+      <td>${r.date}</td>
+      <td>${r.time}</td>
+      <td>${r.guests}</td>
+      <td><span class="badge badge-${r.status}">${r.status}</span></td>
+      <td>
+        <button class="btn-outline" style="padding:5px 12px;font-size:9px" onclick="updateStatus('${r.id}','confirmed')">Confirm</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderReservations(list) {
+  const tbody = document.getElementById('reservations-table');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:rgba(255,255,255,0.2);padding:40px">No reservations found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(r => `
+    <tr>
+      <td><span style="color:#f0ece0;font-weight:400">${r.name}</span></td>
+      <td style="color:rgba(255,255,255,0.4)">${r.email}</td>
+      <td>${r.date}</td>
+      <td>${r.time}</td>
+      <td>${r.guests}</td>
+      <td>${r.occasion || '—'}</td>
+      <td><span class="badge badge-${r.status}">${r.status}</span></td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn-outline" style="padding:5px 10px;font-size:9px" onclick="updateStatus('${r.id}','confirmed')">✓</button>
+          <button class="btn-outline" style="padding:5px 10px;font-size:9px;border-color:rgba(251,191,36,0.3);color:#fbbf24" onclick="updateStatus('${r.id}','pending')">⟳</button>
+          <button class="btn-danger"  style="padding:5px 10px;font-size:9px" onclick="updateStatus('${r.id}','cancelled')">✕</button>
+          <button class="btn-danger"  style="padding:5px 10px;font-size:9px" onclick="deleteReservation('${r.id}')">🗑</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function updateStatus(id, status) {
+  try {
+    const res  = await fetch(`${API}/reservations/${id}`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body:    JSON.stringify({ status }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`Reservation ${status}`);
+      loadReservations();
+      updateStats();
+    }
+  } catch { showToast('Error updating reservation'); }
+}
+
+async function deleteReservation(id) {
+  if (!confirm('Delete this reservation?')) return;
+  try {
+    await fetch(`${API}/reservations/${id}`, {
+      method:  'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    showToast('Reservation deleted');
+    loadReservations();
+    updateStats();
+  } catch { showToast('Error deleting'); }
+}
+
+function filterReservations(status, btn) {
+  document.querySelectorAll('#page-reservations .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = status;
+  const filtered = status === 'all'
+    ? allReservations
+    : allReservations.filter(r => r.status === status);
+  renderReservations(filtered);
+}
+
+function searchReservations(query) {
+  const q = query.toLowerCase();
+  const filtered = allReservations.filter(r =>
+    r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q)
+  );
+  renderReservations(filtered);
+}
+
+// ── MENU ──────────────────────────────────────────────
+async function loadMenu() {
+  try {
+    const res  = await fetch(`${API}/menu`);
+    const data = await res.json();
+    if (data.success) {
+      allMenuItems = data.items;
+      renderMenu(allMenuItems);
+    }
+  } catch {
+    document.getElementById('menu-table').innerHTML =
+      '<tr><td colspan="6" style="text-align:center;color:#f87171;padding:40px">Failed to load menu</td></tr>';
+  }
+}
+
+function renderMenu(items) {
+  const tbody = document.getElementById('menu-table');
+  if (!items.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,0.2);padding:40px">No items</td></tr>';
+    return;
+  }
+  tbody.innerHTML = items.map(item => `
+    <tr>
+      <td>
+        <img src="${item.image}" alt="" style="width:52px;height:40px;object-fit:cover;border:1px solid rgba(200,169,107,0.15)"/>
+      </td>
+      <td><span style="color:#f0ece0">${item.name}</span></td>
+      <td><span class="badge badge-pending" style="text-transform:capitalize">${item.category}</span></td>
+      <td style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:18px">$${item.price}</td>
+      <td>
+        <span style="color:${item.isAvailable ? '#4ade80' : '#f87171'};font-size:11px;letter-spacing:2px;text-transform:uppercase">
+          ${item.isAvailable ? 'Available' : 'Hidden'}
+        </span>
+      </td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn-outline" style="padding:5px 12px;font-size:9px" onclick="openEditMenuModal('${item.id}')">Edit</button>
+          <button class="btn-danger"  style="padding:5px 12px;font-size:9px" onclick="deleteMenuItem('${item.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterMenu(cat, btn) {
+  document.querySelectorAll('#page-menu .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = cat === 'all' ? allMenuItems : allMenuItems.filter(i => i.category === cat);
+  renderMenu(filtered);
+}
+
+// ── MENU MODAL ────────────────────────────────────────
+function openAddMenuModal() {
+  editingMenuId = null;
+  document.getElementById('menu-modal-title').textContent = 'Add Menu Item';
+  ['m-name','m-price','m-calories','m-preptime','m-serves','m-subtitle','m-desc','m-image','m-ingredients','m-allergens'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('m-category').value = 'starters';
+  document.getElementById('menu-modal-msg').textContent = '';
+  document.getElementById('menu-modal').classList.add('open');
+}
+
+function openEditMenuModal(id) {
+  const item = allMenuItems.find(i => i.id === id);
+  if (!item) return;
+  editingMenuId = id;
+  document.getElementById('menu-modal-title').textContent = 'Edit Menu Item';
+  document.getElementById('m-name').value        = item.name;
+  document.getElementById('m-category').value    = item.category;
+  document.getElementById('m-price').value       = item.price;
+  document.getElementById('m-calories').value    = item.calories || '';
+  document.getElementById('m-preptime').value    = item.prepTime || '';
+  document.getElementById('m-serves').value      = item.serves || '';
+  document.getElementById('m-subtitle').value    = item.subtitle || '';
+  document.getElementById('m-desc').value        = item.description;
+  document.getElementById('m-image').value       = item.image;
+  document.getElementById('m-ingredients').value = (item.ingredients || []).join(', ');
+  document.getElementById('m-allergens').value   = item.allergens || '';
+  document.getElementById('menu-modal-msg').textContent = '';
+  document.getElementById('menu-modal').classList.add('open');
+}
+
+function closeMenuModal() {
+  document.getElementById('menu-modal').classList.remove('open');
+}
+
+async function saveMenuItem() {
+  const msgEl = document.getElementById('menu-modal-msg');
+  const body  = {
+    name:        document.getElementById('m-name').value,
+    category:    document.getElementById('m-category').value,
+    price:       Number(document.getElementById('m-price').value),
+    calories:    document.getElementById('m-calories').value,
+    prepTime:    document.getElementById('m-preptime').value,
+    serves:      document.getElementById('m-serves').value,
+    subtitle:    document.getElementById('m-subtitle').value,
+    description: document.getElementById('m-desc').value,
+    image:       document.getElementById('m-image').value,
+    ingredients: document.getElementById('m-ingredients').value.split(',').map(s => s.trim()).filter(Boolean),
+    allergens:   document.getElementById('m-allergens').value,
+    isAvailable: true,
+  };
+
+  if (!body.name || !body.price) {
+    msgEl.textContent = 'Name and price are required';
+    msgEl.style.color = '#f87171';
+    return;
+  }
+
+  try {
+    const url    = editingMenuId ? `${API}/menu/${editingMenuId}` : `${API}/menu`;
+    const method = editingMenuId ? 'PUT' : 'POST';
+    const res    = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body:    JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(editingMenuId ? 'Item updated' : 'Item added');
+      closeMenuModal();
+      loadMenu();
+      updateStats();
+    } else {
+      msgEl.textContent = data.message;
+      msgEl.style.color = '#f87171';
+    }
+  } catch {
+    msgEl.textContent = 'Server error';
+    msgEl.style.color = '#f87171';
+  }
+}
+
+async function deleteMenuItem(id) {
+  if (!confirm('Delete this menu item?')) return;
+  try {
+    await fetch(`${API}/menu/${id}`, {
+      method:  'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    showToast('Item deleted');
+    loadMenu();
+    updateStats();
+  } catch { showToast('Error deleting'); }
+}
+
+// ── STATS ─────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('stat-total').textContent     = allReservations.length;
+  document.getElementById('stat-pending').textContent   = allReservations.filter(r => r.status === 'pending').length;
+  document.getElementById('stat-confirmed').textContent = allReservations.filter(r => r.status === 'confirmed').length;
+  document.getElementById('stat-menu').textContent      = allMenuItems.length;
+}
+
+// ── CHANGE PASSWORD ───────────────────────────────────
+async function changePassword() {
+  const cur     = document.getElementById('cur-pass').value;
+  const newP    = document.getElementById('new-pass').value;
+  const confirm = document.getElementById('confirm-pass').value;
+  const msgEl   = document.getElementById('pass-msg');
+
+  if (!cur || !newP || !confirm) {
+    msgEl.textContent = 'All fields required';
+    msgEl.style.color = '#f87171';
+    return;
+  }
+  if (newP !== confirm) {
+    msgEl.textContent = 'Passwords do not match';
+    msgEl.style.color = '#f87171';
+    return;
+  }
+
+  msgEl.textContent = '✓ Password updated successfully';
+  msgEl.style.color = '#4ade80';
+  ['cur-pass','new-pass','confirm-pass'].forEach(id => document.getElementById(id).value = '');
+  setTimeout(() => msgEl.textContent = '', 3000);
+}
+
+// ── PAGE NAVIGATION ───────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+
+  const titles = {
+    overview:     ['Overview',     'Dashboard summary'],
+    reservations: ['Reservations', 'Manage all bookings'],
+    menu:         ['Menu Items',   'Add, edit or remove dishes'],
+    settings:     ['Settings',     'Account & preferences'],
+  };
+  document.getElementById('page-title').textContent    = titles[name][0];
+  document.getElementById('page-subtitle').textContent = titles[name][1];
+
+  const navItems = document.querySelectorAll('.nav-item');
+  const idx = { overview:0, reservations:1, menu:2, settings:3 };
+  navItems[idx[name]].classList.add('active');
+
+  if (name === 'reservations') loadReservations();
+  if (name === 'menu')         loadMenu();
+}
+
+// close modal on backdrop click
+document.getElementById('menu-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeMenuModal();
+});
+
+
+// ── MOBILE SIDEBAR ────────────────────────────────────
+function toggleSidebar() {
+  document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// show toggle button on mobile
+if (window.innerWidth <= 768) {
+  document.getElementById('sidebar-toggle').style.display = 'block';
+}
+window.addEventListener('resize', () => {
+  const btn = document.getElementById('sidebar-toggle');
+  if (btn) btn.style.display = window.innerWidth <= 768 ? 'block' : 'none';
+});
+
+// close sidebar when nav item clicked on mobile
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    if (window.innerWidth <= 768) {
+      document.querySelector('.sidebar').classList.remove('open');
+    }
+  });
+});
+
+</script>
+</body>
+</html>

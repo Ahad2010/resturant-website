@@ -1,0 +1,106 @@
+[
+  {
+    "id": "2",
+    "name": "Wagyu Tenderloin",
+    "category": "mains",
+    "description": "A5 Wagyu with bone marrow butter and seasonal vegetables",
+    "price": 89,
+    "image": "https://images.unsplash.com/photo-1558030006-450675393462?w=800&q=85",
+    "ingredients": [
+      "A5 Wagyu",
+      "Bone Marrow",
+      "Red Wine Jus",
+      "Heritage Carrots",
+      "Rosemary"
+    ],
+    "calories": "860",
+    "prepTime": "60 min",
+    "serves": "1",
+    "allergens": "Contains: Dairy",
+    "subtitle": "Japanese A5 · Signature Dish",
+    "isAvailable": true
+  },
+  {
+    "id": "3",
+    "name": "Pan-Seared Halibut",
+    "category": "mains",
+    "description": "Wild halibut with citrus beurre blanc and microgreens",
+    "price": 62,
+    "image": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800&q=85",
+    "ingredients": [
+      "Atlantic Halibut",
+      "Beurre Blanc",
+      "Sea Purslane",
+      "Champagne",
+      "Micro Herbs"
+    ],
+    "calories": "520",
+    "prepTime": "30 min",
+    "serves": "1",
+    "allergens": "Contains: Fish, Dairy",
+    "subtitle": "Atlantic · Seasonal",
+    "isAvailable": true
+  },
+  {
+    "id": "4",
+    "name": "Dark Chocolate Sphere",
+    "category": "desserts",
+    "description": "Molten center, salted caramel, edible gold leaf finish",
+    "price": 18,
+    "image": "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=800&q=85",
+    "ingredients": [
+      "Valrhona Chocolate",
+      "Salted Caramel",
+      "Hazelnuts",
+      "Vanilla",
+      "Gold Leaf"
+    ],
+    "calories": "640",
+    "prepTime": "20 min",
+    "serves": "1",
+    "allergens": "Contains: Dairy, Nuts, Eggs, Gluten",
+    "subtitle": "Valrhona 72% · Chef Special",
+    "isAvailable": true
+  },
+  {
+    "id": "5",
+    "name": "Château Margaux '15",
+    "category": "drinks",
+    "description": "Bordeaux blend with notes of cedar, plum, and dark oak",
+    "price": 145,
+    "image": "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=800&q=85",
+    "ingredients": [
+      "Cabernet Sauvignon",
+      "Merlot",
+      "Petit Verdot",
+      "Cabernet Franc"
+    ],
+    "calories": "195",
+    "prepTime": "Decanted 2h",
+    "serves": "1 glass",
+    "allergens": "Contains: Sulphites",
+    "subtitle": "Bordeaux · Grand Cru Classé",
+    "isAvailable": true
+  },
+  {
+    "id": "6",
+    "name": "Lobster Bisque",
+    "category": "starters",
+    "description": "Velvety bisque with cognac cream and fresh chive oil",
+    "price": 32,
+    "image": "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=800&q=85",
+    "ingredients": [
+      "Nova Scotia Lobster",
+      "Cognac",
+      "Tarragon",
+      "Double Cream",
+      "Chive Oil"
+    ],
+    "calories": "380",
+    "prepTime": "4 hrs",
+    "serves": "2",
+    "allergens": "Contains: Crustaceans, Dairy",
+    "subtitle": "Nova Scotia · Classic French",
+    "isAvailable": true
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "1",
+    "name": "Faiz",
+    "email": "faiz@aurum.com",
+    "password": "$2a$10$dQ7kyTAzFQ7BoPoaR.6U/Oh3izMNuHV9.i/.AmlyK29O1hRNP8v9K",
+    "role": "admin"
+  },
+  {
+    "id": "1778849302849",
+    "name": "ddd",
+    "email": "ddd",
+    "password": "$2a$10$a49FcEv.h3FBJDdQnMd4We5.wndjZq71vQ3hivMun9osw2xtOnjUC",
+    "role": "admin"
+  }
+]
